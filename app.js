@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GC = window.GraphCore;
 const DEMO = /[?&]demo/.test(location.search);
-const APP_VERSION = '第26版（2026年11月28日）';
+const APP_VERSION = '第27版（2026年12月7日）';
 const STATUS = { todo: '未配達', done: '配達完了', absent: '不在', redeliver: '再配達', skip: 'あとで' };
 const isOpen = (s) => s.status !== 'done';
 const ROUTE_MODES = [
@@ -1133,6 +1133,14 @@ function chibanStatusHtml() {
 
 /* ---------- 字ごとに選んで、まとめて追加 ---------- */
 function homeTowns() { return ADDR.filter((a) => a.city === HOME_AREA.city && a.group === HOME_AREA.town); }
+/* 番地の番号（例：2195-3 → [2195, 3]）。番号がない家は最後に並べる */
+function banchiKey(f, aza) {
+  let t = (f.address || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[－‐―ー−]/g, '-');
+  const i = aza ? t.lastIndexOf(aza) : -1;
+  if (i >= 0) t = t.slice(i + aza.length);
+  const m = t.match(/(\d+)(?:\s*(?:-|番地?の?|の)\s*(\d+))?/);
+  return m ? [+m[1], m[2] ? +m[2] : 0] : [Infinity, 0];
+}
 function favAza(f, towns) {
   towns = towns || homeTowns();
   const addr = normAddr(f.address || '');
@@ -1159,7 +1167,7 @@ function favGroupsHtml(filter) {
   const q = (filter || '').trim();
   const html = order.filter((a) => groups[a] || (!q && a !== 'その他')).map((a) => {
     if (!groups[a]) return `<div class="aza empty"><div class="aza-h"><span>　 ${esc(a)}</span><em>0軒</em></div></div>`;
-    const fs = groups[a].sort((x, y) => (x.name || x.address).localeCompare(y.name || y.address, 'ja'));
+    const fs = groups[a].sort((x, y) => { const p = banchiKey(x, a), q2 = banchiKey(y, a); return p[0] - q2[0] || p[1] - q2[1] || (x.name || x.address || '').localeCompare(y.name || y.address || '', 'ja'); });
     const isOpen = q ? true : open.has(a);
     const nSel = fs.filter((f) => FS.sel.has(f.id)).length, nIn = fs.filter(inTodayPlan).length;
     return `<div class="aza">
