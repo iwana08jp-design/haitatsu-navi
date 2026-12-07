@@ -223,7 +223,8 @@ h3 { margin: 18px 0 8px; font-size: 18px; border-left: 5px solid var(--amber); p
 .fsel.added .ck { background: #9a968c; border-color: #9a968c; font-size: 14px; }
 .fsel .body { flex: 1; min-width: 0; }
 .fsel .name { font-weight: 700; font-size: 17px; }
-.fsel .addr { font-size: 14px; color: var(--muted); }
+.fsel .addr { font-size: 16.5px; color: #1f1f1f; font-weight: 600; }
+.fsel.fall .addr { font-size: 14px; color: var(--muted); font-weight: 400; }
 .aza-all { width: calc(100% - 16px); margin: 8px; min-height: 42px; font-size: 15px; }
 #fsBar { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0 4px; background: linear-gradient(transparent, var(--bg) 25%); }
 #fsBar button { min-height: 54px; }
